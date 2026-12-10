@@ -1,6 +1,8 @@
 # Essential++ dla SDR++
 
-**Essential++ V40** to niezależna wtyczka dla **SDR++ 1.3.2, Windows x64**. Rozbudowuje program o panel odbiornika w stylu LCD, precyzyjne strojenie, sterowanie widmem i wodospadem, obsługę urządzeń i serwerów, mierniki, zakładki, dziesięć szybkich presetów, skróty klawiaturowe i myszowe oraz cztery języki interfejsu.
+**Essential++** to niezależna wtyczka dla **SDR++ 1.3.2, Windows x64**. Rozbudowuje program o panel odbiornika w stylu LCD, precyzyjne strojenie, sterowanie widmem i wodospadem, obsługę urządzeń i serwerów, mierniki, zakładki, dziesięć szybkich presetów, skróty klawiaturowe i myszowe oraz cztery języki interfejsu.
+
+**Pobieranie:** [Najnowsze wydanie](https://github.com/TheMisterEQ/SDRPlusPlus-EssentialPlusPlus/releases/latest) · [Wszystkie wydania i listy zmian](https://github.com/TheMisterEQ/SDRPlusPlus-EssentialPlusPlus/releases). DLL i kompletny pakiet źródłowy są dostępne w Releases.
 
 **Dokumentacja:** [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Polski](README.pl.md)
 
@@ -35,6 +37,8 @@
 - Sterowanie gain, AGC, próbkowaniem i wyborem urządzenia odbywa się przez obsługiwane natywne interfejsy źródła. Dostępność zależy od sprzętu, sterowników i modułów.
 
 ### Widmo, wodospad i markery
+
+- **Regulacja proporcji widma i wodospadu:** przeciągnij natywny poziomy separator w pionie, aby zmienić wysokość obu obszarów.
 
 - **Ctrl + kółko myszy** nad widmem, wodospadem lub skalą częstotliwości przybliża/oddala względem wskazanej częstotliwości. **Ctrl + ↑/↓** przybliża/oddala względem dostrojonego VFO.
 - **Kółko myszy na szarym obszarze odbieranego filtra** zmienia jego szerokość co **100 Hz**, bez znikania wodospadu.
