@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Essential++ for SDR++. Community source release.
-// SDR++ Essential V40 for verified Windows x64 SDR++ 1.3.2 nightly (2026-11-18).
+// SDR++ Essential V41 for verified Windows x64 SDR++ 1.3.2 nightly (2026-11-18).
 // Ctrl+wheel anchors the green preview; Ctrl+Up/Down center the selected red VFO.
 // Green cursor marker snaps to selected VFO snap interval and previews current VFO bandwidth/reference.
 // V11: modifier arrows, sidebar toggle and native source gain/sample-rate shortcuts.
@@ -1299,8 +1299,12 @@ static void finish_lightweight_slider_drag(bool force=false);
 static void restore_native_waterfall_levels();
 static void restore_audio_meter();
 static bool native_toggle_selected_mute();
+static void reset_splitter_input();
+static void cancel_tuning_gestures();
 static void set_enabled(bool enabled){
     if(g_enabled==enabled)return;
+    reset_splitter_input();
+    cancel_tuning_gestures();
     g_fixed_pan_pending=false;g_fixed_pan_force=false;
     cancel_alt_tap();cancel_control_tap();history_reset();
     if(!enabled){
@@ -1619,6 +1623,9 @@ static void cancel_tuning_gestures();
 static bool v34_context_open();
 #include "v38_context.inc"
 
+#include "splitter_input.inc"
+static NativeSplitterGesture g_splitter;
+static bool g_splitter_hover=false;
 static bool g_left_was_down=false;
 static bool g_right_control_drag=false;
 static bool g_pan_candidate=false;
@@ -1827,7 +1834,6 @@ static void tooltip_frame(void*,ContextHook*){
             if(core_waterfall[0x71]!=singleClick)core_waterfall[0x71]=singleClick;
         }
     }
-    if(g_supported&&g_enabled)history_poll();
     if(g_supported)save_presets_if_due();
     process_source_request();
     process_deferred_rate();
@@ -1876,6 +1882,7 @@ static void tooltip_frame(void*,ContextHook*){
         ui_PopStyleColor(2);
         ui_PopStyleVar(1);
     }
+    if(g_splitter.active||g_splitter_hover)return;
     if(!v34_context_open() && !g_entry.length && !v34_mouse_over_context(ui_GetMousePos())){
         V38BookmarkHit label={};
         if(v38_bookmark_hit(args,ui_GetMousePos(),true,label)){
@@ -1955,6 +1962,15 @@ static void unbind_keyboard(){
 static bool g_v36_block_context_click_until_up=false;
 static bool g_v40_dismiss_click_until_release=false;
 static bool g_v40_middle_was_down=false;
+static void reset_splitter_input(){
+    g_splitter.active=g_splitter_hover=false;
+    g_left_was_down=ui_IsMouseDown(0);
+    g_right_control_drag=false;
+    g_v36_block_context_click_until_up=false;
+    g_v40_dismiss_click_until_release=false;
+    g_v40_middle_was_down=ui_IsMouseDown(2);
+    g_v34_right_was_down=ui_IsMouseDown(1);
+}
 // Frequency copied under MMB is quantised like the existing green marker.
 static void v40_copy_frequency(double hz,int mode){
     if(!(hz>=0.0&&hz<1000000000000.0))return;
@@ -1973,14 +1989,31 @@ static void v40_copy_frequency(double hz,int mode){
 }
 
 static void input_callback(InputHandlerArgs args,void*){
-    if(!g_supported||!g_enabled){g_v40_middle_was_down=false;return;}
+    if(!g_supported||!g_enabled)return;
     bind_keyboard();
     g_last_args=args;g_args_frame=ui_GetFrameCount();
     ImVec2 mouse=ui_GetMousePos();
-    const bool leftDown=(GetAsyncKeyState(0x01)&0x8000)!=0;
-    const bool rightDown=(GetAsyncKeyState(0x02)&0x8000)!=0;
+    const bool leftDown=ui_IsMouseDown(0);
+    const bool rightDown=ui_IsMouseDown(1);
+    const bool middleDown=ui_IsMouseDown(2);
+    const bool middlePressed=middleDown&&!g_v40_middle_was_down;
+    g_v40_middle_was_down=middleDown;
     const bool rightPressed=rightDown&&!g_v34_right_was_down;
     g_v34_right_was_down=rightDown;
+    const bool rightPanelHit=mouse_over_right_controls(mouse,args);
+    const bool popupOpen=v34_context_open()||ui_IsPopupOpen(0,384);
+    const bool splitterHit=native_splitter_hit(mouse.x,mouse.y,args.fftRectMin.x,args.fftRectMax.x,
+        args.freqScaleRectMax.y,args.freqScaleRectMin.y,args.waterfallRectMin.y,args.waterfallRectMax.y,
+        core_ui_scale>0?core_ui_scale:1.0f,g_left_panel==0);
+    const bool canStartSplitter=!popupOpen&&!rightPanelHit&&!g_right_control_drag&&
+        !g_v36_block_context_click_until_up&&!g_v40_dismiss_click_until_release&&
+        !g_passband_drag.captured&&!g_pan_candidate&&!g_panning&&!g_native_gesture&&
+        ui_GetFrameCount()>g_tuning_input_suppressed_through;
+    g_splitter_hover=splitterHit&&canStartSplitter;
+    if(g_splitter.forward(splitterHit,ui_IsMouseClicked(0,false),leftDown,canStartSplitter)){
+        g_left_was_down=leftDown;
+        return; // Do not touch inputHandled: native SDR++ owns resize and release.
+    }
     // A click that dismissed the menu must not retune on either mouse-down or
     // mouse-up, regardless of native input-handler ordering.
     if(g_v36_block_context_click_until_up){
@@ -1994,15 +2027,12 @@ static void input_callback(InputHandlerArgs args,void*){
     const bool overPlot=(overFFT||overWF) && !mouse_over_right_controls(mouse,args);
     // MMB: copy tuned VFO Hz from its grey filter, otherwise cursor Hz.
     // Never tune, pan or alter the red/green markers.
-    const bool middleDown=(GetAsyncKeyState(0x04)&0x8000)!=0;
-    if(middleDown&&!g_v40_middle_was_down && overPlot &&
-       !v34_context_open() && !ui_IsPopupOpen(0,384)){
+    if(middlePressed && overPlot && !popupOpen){
         double hz=selected_vfo_passband_hit(args,mouse) ? selected_frequency()
             : make_preview(args,mouse).freq;
         if(selected_vfo())v40_copy_frequency(hz,selected_modulation());
         *wf_input_handled()=true;
     }
-    g_v40_middle_was_down=middleDown;
     // The same click that closes a toolbar Combo must NOT tune on release.
     if(g_v40_dismiss_click_until_release){
         g_left_was_down=leftDown;*wf_input_handled()=true;
@@ -2065,8 +2095,7 @@ static void input_callback(InputHandlerArgs args,void*){
         g_left_was_down=pointerDown;
         return;
     }
-    const bool rightPanelHit=mouse_over_right_controls(mouse,args);
-    const bool buttonDown=(GetAsyncKeyState(0x01)&0x8000)!=0;
+    const bool buttonDown=leftDown;
     if(rightPanelHit&&buttonDown&&!g_left_was_down)g_right_control_drag=true;
     if(rightPanelHit||g_right_control_drag){
         // No frequency changes from slider clicks, drags or releases.
@@ -2083,7 +2112,7 @@ static void input_callback(InputHandlerArgs args,void*){
         g_pan_candidate=false;g_panning=false;g_native_gesture=false;g_native_resize=false;
         g_fixed_pan_pending=false;g_fixed_pan_force=false;
         g_free_pan_pending=g_free_pan_force=false;
-        g_left_was_down=(GetAsyncKeyState(0x01)&0x8000)!=0;
+        g_left_was_down=leftDown;
         *wf_input_handled()=true;return;
     }
     if(g_entry.length&&(ui_IsPopupOpen(0,384)||(g_entry_rect_valid&&in_rect(mouse,g_entry_rect_min,g_entry_rect_max)))){
@@ -2242,10 +2271,10 @@ void* operator new(usize,void*p) noexcept{return p;}void operator delete(void*) 
 #endif
 extern "C" { int _fltused=0; }
 
-MOD_EXPORT const ModuleManager::ModuleInfo_t _INFO_={"Essential++","LCD frequency toolbar, bookmarks, localisation and shortcuts","TheMisterEQ / OpenAI",40,0,0,0};
+MOD_EXPORT const ModuleManager::ModuleInfo_t _INFO_={"Essential++","LCD frequency toolbar, bookmarks, localisation and shortcuts","TheMisterEQ / OpenAI",41,0,0,0};
 MOD_EXPORT void _INIT_(){
     g_supported=check_core_abi();
-    if(!g_supported){MessageBoxA(0,"Essential++ V40 requires SDR++ Windows x64 1.3.2 nightly (Nov 18, 2026).","Essential",0x30);return;}
+    if(!g_supported){MessageBoxA(0,"Essential++ V41 requires SDR++ Windows x64 1.3.2 nightly (Nov 18, 2026).","Essential",0x30);return;}
     load_presets();
     if(g_tuning_mode>=0){
         *(int*)(core_main_window+0xFC)=g_tuning_mode==1?0:1;
