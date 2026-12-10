@@ -1,0 +1,39 @@
+name: Synchronize main with published V41
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-main-v41.yml
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Synchronize released DLL and remove merged helper branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch origin main --tags
+          git merge-base --is-ancestor v41 HEAD
+          gh release download v41 --pattern essential_plus_plus.dll --dir /tmp/release-v41
+          test -s /tmp/release-v41/essential_plus_plus.dll
+          cp /tmp/release-v41/essential_plus_plus.dll essential_plus_plus.dll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add essential_plus_plus.dll
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync root DLL with published V41"
+            git push origin HEAD:main
+          fi
+          expected=70a40e1198852d2d0a357385706ab8736040b9a4
+          actual=$(git ls-remote origin refs/heads/v41-splitter-fix | cut -f1)
+          if [ -n "$actual" ]; then
+            test "$actual" = "$expected"
+            git merge-base --is-ancestor "$actual" HEAD
+            git push --force-with-lease=refs/heads/v41-splitter-fix:$expected origin :refs/heads/v41-splitter-fix
+          fi
