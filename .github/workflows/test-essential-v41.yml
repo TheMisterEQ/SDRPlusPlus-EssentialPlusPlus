@@ -1,0 +1,30 @@
+name: Build Essential++ V41
+on:
+  push:
+    branches: [v41-splitter-fix]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM
+        run: sudo apt-get update && sudo apt-get install -y clang lld llvm
+      - name: Regression tests
+        run: |
+          c++ -std=c++17 -Wall -Wextra -Werror tests/splitter_input_test.cpp -o /tmp/splitter_test
+          /tmp/splitter_test
+      - name: Compile fresh Windows x64 DLL
+        run: python3 Source/build.py --out build
+      - name: Package
+        run: |
+          mkdir -p package
+          cp build/essential_plus_plus.dll package/
+          cp -r Source tests README*.md package/
+          zip -qr EssentialPlusPlus_V41_Windows_x64.zip package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EssentialPlusPlus_V41_Windows_x64
+          path: EssentialPlusPlus_V41_Windows_x64.zip
