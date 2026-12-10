@@ -1,6 +1,8 @@
 # Essential++ for SDR++
 
-**Essential++ V40** is a community-developed extension for **SDR++ 1.3.2 on Windows x64**. It adds a comprehensive LCD-style control interface, fine tuning, customizable spectrum and waterfall controls, receiver/source management, signal monitoring, bookmarks, ten quick presets, keyboard and mouse shortcuts, and four interface languages.
+**Essential++** is a community-developed extension for **SDR++ 1.3.2 on Windows x64**. It adds a comprehensive LCD-style control interface, fine tuning, customizable spectrum and waterfall controls, receiver/source management, signal monitoring, bookmarks, ten quick presets, keyboard and mouse shortcuts, and four interface languages.
+
+**Downloads:** [Latest release](https://github.com/TheMisterEQ/SDRPlusPlus-EssentialPlusPlus/releases/latest) · [All releases and changelogs](https://github.com/TheMisterEQ/SDRPlusPlus-EssentialPlusPlus/releases). Download the DLL or complete source package from Releases.
 
 **Documentation:** [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Polski](README.pl.md)
 
@@ -35,6 +37,8 @@
 - Source gain, AGC, sample-rate and device controls operate through the source's supported native interfaces; available options depend on SDR hardware, driver and module.
 
 ### Spectrum, waterfall and markers
+
+- **Adjustable spectrum/waterfall ratio:** drag the native horizontal separator vertically to resize both areas.
 
 - **Ctrl + mouse wheel** over the spectrum, waterfall or frequency scale zooms about the pointed frequency. **Ctrl + ↑/↓** zooms about the selected receiver frequency.
 - **Mouse wheel inside the selected grey receive passband** adjusts demodulator filter bandwidth by **100 Hz per wheel notch**, without making the waterfall disappear.
