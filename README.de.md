@@ -1,6 +1,8 @@
 # Essential++ für SDR++
 
-**Essential++ V40** ist ein von der Community entwickeltes Plugin für **SDR++ 1.3.2 unter Windows x64**. Es ergänzt eine umfassende LCD-Bedienleiste, präzises Abstimmen, individuell einstellbare Spektrum- und Wasserfallansichten, Empfangsgeräteverwaltung, Pegelanzeigen, Lesezeichen, zehn Schnellwahlspeicher, Tastatur- und Mauskürzel sowie vier Oberflächensprachen.
+**Essential++** ist ein von der Community entwickeltes Plugin für **SDR++ 1.3.2 unter Windows x64**. Es ergänzt eine umfassende LCD-Bedienleiste, präzises Abstimmen, individuell einstellbare Spektrum- und Wasserfallansichten, Empfangsgeräteverwaltung, Pegelanzeigen, Lesezeichen, zehn Schnellwahlspeicher, Tastatur- und Mauskürzel sowie vier Oberflächensprachen.
+
+**Downloads:** [Aktuelle Ausgabe](https://github.com/TheMisterEQ/SDRPlusPlus-EssentialPlusPlus/releases/latest) · [Alle Ausgaben und Änderungsprotokolle](https://github.com/TheMisterEQ/SDRPlusPlus-EssentialPlusPlus/releases). DLL und vollständiger Quellcode sind unter Releases verfügbar.
 
 **Dokumentation:** [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Polski](README.pl.md)
 
@@ -35,6 +37,8 @@
 - Gain, AGC, Samplerate und Gerätewahl verwenden die nativen Funktionen der jeweiligen Quelle. Die Verfügbarkeit hängt von Hardware, Treibern und SDR++-Modulen ab.
 
 ### Spektrum, Wasserfall und Markierungen
+
+- **Einstellbares Verhältnis von Spektrum und Wasserfall:** die native horizontale Trennlinie vertikal ziehen, um beide Bereiche zu skalieren.
 
 - **Ctrl + Mausrad** über Spektrum, Wasserfall oder Frequenzskala zoomt um die Zeigerposition. **Ctrl + ↑/↓** zoomt um die gewählte VFO-Frequenz.
 - **Mausrad innerhalb des grauen Empfangsfilters** ändert die Demodulator-Filterbreite um **100 Hz je Schritt**, ohne den Wasserfall auszublenden.
