@@ -1,6 +1,8 @@
 # Essential++ para SDR++
 
-**Essential++ V40** es un complemento desarrollado por la comunidad para **SDR++ 1.3.2 en Windows x64**. Incorpora una barra de control de estilo LCD, sintonización precisa, controles configurables del espectro y la cascada (waterfall), gestión de receptores y fuentes, medidores de señal, marcadores de frecuencia, diez memorias rápidas, atajos de teclado y ratón y cuatro idiomas para su interfaz.
+**Essential++** es un complemento desarrollado por la comunidad para **SDR++ 1.3.2 en Windows x64**. Incorpora una barra de control de estilo LCD, sintonización precisa, controles configurables del espectro y la cascada (waterfall), gestión de receptores y fuentes, medidores de señal, marcadores de frecuencia, diez memorias rápidas, atajos de teclado y ratón y cuatro idiomas para su interfaz.
+
+**Descargas:** [Última publicación](https://github.com/TheMisterEQ/SDRPlusPlus-EssentialPlusPlus/releases/latest) · [Todas las publicaciones y cambios](https://github.com/TheMisterEQ/SDRPlusPlus-EssentialPlusPlus/releases). La DLL y el paquete de código fuente están disponibles en Releases.
 
 **Documentación:** [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Polski](README.pl.md)
 
@@ -35,6 +37,8 @@
 - Ganancia, AGC, muestreo y selección de dispositivos utilizan los controles nativos compatibles; la disponibilidad depende del hardware, los controladores y los módulos.
 
 ### Espectro, cascada y marcadores
+
+- **Proporción ajustable del espectro y la cascada:** arrastra verticalmente el separador horizontal nativo para cambiar la altura de ambas áreas.
 
 - **Ctrl + rueda del ratón** sobre espectro, cascada o escala de frecuencia acerca/aleja alrededor de la posición señalada. **Ctrl + ↑/↓** acerca/aleja alrededor de la frecuencia del VFO seleccionado.
 - **Rueda dentro de la zona gris del filtro de recepción** ajusta el ancho del filtro del demodulador **100 Hz por paso**, sin ocultar la cascada.
