@@ -1,0 +1,58 @@
+name: Publish Essential++ V41 release
+on:
+  push:
+    branches: [v41-splitter-fix]
+    paths:
+      - .github/workflows/publish-essential-v41.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve tested V41 build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 48622645889 --name EssentialPlusPlus_V41_Windows_x64 --dir tested
+          unzip -q tested/EssentialPlusPlus_V41_Windows_x64.zip -d tested/unpacked
+          dll=$(find tested/unpacked -type f -name essential_plus_plus.dll -print -quit)
+          test -n "$dll"
+          test -s "$dll"
+          mkdir -p dist
+          cp "$dll" dist/essential_plus_plus.dll
+          cp -r Source tests README*.md dist/
+          (cd dist && zip -qr ../EssentialPlusPlus_V41_Windows_x64.zip essential_plus_plus.dll Source tests README*.md)
+      - name: Publish new release without overwriting V40
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > release_notes.md <<'NOTES'
+          ## Essential++ V41 — Windows x64
+
+          ### Changes
+          - Restore native SDR++ FFT/waterfall separator input, preserving drag ownership through mouse release.
+          - Prevent tuning gestures from intercepting separator resizing.
+          - Hide Essential marker overlays during separator interaction.
+          - Consolidate pointer-state reads and reset gesture state on enable/disable.
+          - Remove duplicate frequency-history polling.
+          - Add regression tests for separator geometry at 100%, 125%, 150% and 200% UI scale.
+
+          **Compatibility:** SDR++ 1.3.2 Windows x64 nightly (18 November 2026).
+          Build and regression tests passed in GitHub Actions. Live SDR++ integration testing remains pending.
+
+          ### Installation
+          Close SDR++, replace essential_plus_plus.dll in its modules folder, and restart.
+          The ZIP includes the compiled DLL, C++ sources, tests and documentation.
+          V40 remains available as a rollback option.
+          NOTES
+          if gh release view v41 >/dev/null 2>&1; then
+            echo "Release v41 already exists; refusing to overwrite."
+            exit 0
+          fi
+          gh release create v41 dist/essential_plus_plus.dll EssentialPlusPlus_V41_Windows_x64.zip --target "$GITHUB_SHA" --title "Essential++ V41 — Windows x64" --notes-file release_notes.md --latest
